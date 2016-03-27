@@ -1,4 +1,4 @@
-== Getting Started
+== Getting Started with Helpers
 All class-helper units follow the naming convention `Delphi.SpecificationUtils.Helper.*`. So to access the different ones, you may include one or more in your uses clause:
 
 * `Delphi.SpecificationUtils.Helper.Strings`
