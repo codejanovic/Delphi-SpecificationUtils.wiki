@@ -1,2 +1,8 @@
 == Motivation
 Using the delphi built-in class helpers for primitives may be very frustrating, as these class helpers are not feature rich nor feature complete.
+
+This project tries to solve this issues and tries to provide (hopefully) feature rich class helpers for primitive types like `String`, `Integer`, `Date`, `Boolean` and `GUID`, encapsulated within so called `Specifications`, which you may learn about more later if you like.  
+On top of that, this project also focuses on different `Specifications` regarding `RTTI` types and `Arrays`.
+
+Head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/Getting-Started[Getting Started], to learn more about the class-helpers.
+
