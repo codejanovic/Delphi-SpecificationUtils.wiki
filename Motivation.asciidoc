@@ -1,0 +1,2 @@
+== Motivation
+Using the delphi built-in class helpers for primitives may be very frustrating, as these class helpers are not feature rich nor feature complete.
