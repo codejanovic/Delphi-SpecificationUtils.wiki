@@ -1,1 +1,4 @@
 == Getting Started
+Units of this project follow the naming convention `Delphi.SpecificationUtils.*`. So, to browse the projects units, this is where to start from.
+
+If you would like to start with the different class-helpers for primitive types and get a quick overview, please head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/Getting-Started-with-Helpers[Getting Started with Helpers] where you will get a brief introduction into the use of Helpers.
