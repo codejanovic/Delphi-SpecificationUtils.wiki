@@ -1,0 +1,1 @@
+Welcome to the Delphi-SpecificationUtils wiki. To browse the wiki, please use the sidebar on the right. If you're not sure where to start, why not take a look at [[Motivation]]?
