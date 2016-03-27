@@ -1,1 +1,54 @@
 == Getting Started
+All class-helper units follow the naming convention `Delphi.SpecificationUtils.Helper.*`. So to access the different ones, you may include one or more in your uses clause:
+
+* `Delphi.SpecificationUtils.Helper.Strings`
+* `Delphi.SpecificationUtils.Helper.Integer`
+* `Delphi.SpecificationUtils.Helper.Boolean`
+* `Delphi.SpecificationUtils.Helper.DateTime`
+* `Delphi.SpecificationUtils.Helper.TGUID` 
+
+Congrats! Once you included the desired class-helper unit, your are ready to use them! Lets take a look at the basic features of each class-helper.
+
+== Datetime
+NOTE: Please note that this is just a quick summary. To get into details, please head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/Date-Helper[Date-Helper] as many of the listed features provide several powerful overloads to make its use much more convenient.
+
+The class-helper for `String` provides the following features:
+
+* static quick access to `Now()`, `Tomorrow()`, `Yesterday()`
+* type conversions with `ToString()`, `ToStringAsDate()`, `ToStringAsDateTime()`, `ToDouble()` 
+* value checks with `IsToday()`, `IsTomorrow()`, `IsYesterday`, `IsPM`, `IsAM`, `IsLeapYear`
+* custom day and month queries with `DayOfWeek()`, `MonthOfYear`
+* quick access to `Day()`, `Month()`, `Year()`, `Hour()`, `Minute()`, `Second()`
+
+=== String
+NOTE: Please note that this is just a quick summary. To get into details, please head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/String-Helper[String-Helper] as many of the listed features provide several powerful overloads to make its use much more convenient.
+
+The class-helper for `String` provides the following features:
+
+* basic queries like `IsEmpty()`, `Length()`, `ByteLength()`, `Characters()`
+* trimming text with `Trim()`, `TrimLeft()`, `TrimRight()`
+* checking text for other types with `IsBoolean()`, `IsInteger()`, `IsFloat()`, `IsGUID()`
+* checking text with `Equals()`, `Contains()`, `StartsWith()`, `EndsWith()`
+* converting text to other primitve types with `ToArray()`, `ToDate()`, `ToDateTime()`
+* concatenating text with `Concat()`,`ConcatLeft()`,`ConcatRight()`
+* operating regular exrpressions with `Matches()`, `MatchesIgnoreCase()`
+* manipulating text with `Remove()`, `Replace()`, `Split()`
+
+=== Integer
+NOTE: Please note that this is just a quick summary. To get into details, please head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/Integer-Helper[Integer-Helper] as many of the listed features provide several powerful overloads to make its use much more convenient.
+
+The class-helper for `Integer` provides the following features:
+
+* type conversion with `ToString()`, `ToHex()`, ``ToBoolean()`, `ToExtended()`
+* value checking with `Equlas()`, `IsGreaterThan()`, `IsLessThan()`, `IsBetween()`
+
+=== Boolean
+The class-helper for `Boolean` provides the following features:
+
+* type conversion with `ToInteger()`, `ToString()`
+
+=== GUID
+The class-helper for `TGUID` provides the following features:
+
+* type conversion with `ToString()`
+* value checking with `Equals()`
