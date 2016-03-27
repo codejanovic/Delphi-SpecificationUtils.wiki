@@ -1,12 +1,12 @@
 == Motivation
 One of the most frequent thing of our daily work as a developer is checking a type for its state. It doesn't matter if the type is a simple data type like `String` or a more complex type like an `Object` - to program our software we need to make decisions based on checking state.
 
-To keep our codebase clean and not violating principles like https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY] or https://en.wikipedia.org/wiki/Open/closed_principle[Open-Close-Principle], we need a powerful and flexible way to split these checks into smaller, chainable pieces (further called `Specifications`) and make them reusable to build robust software.
+To keep our codebase clean and not violating principles like https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY],  https://en.wikipedia.org/wiki/Open/closed_principle[OCP] or https://en.wikipedia.org/wiki/Single_responsibility_principle[SRP], we need a powerful and flexible way to split these checks into smaller, chainable pieces (further called `Specifications`) and make them reusable to build robust software.
 
-== The Problem
-The problem we propably all run into writing our check-code is a tightly coupling between the `Specification` of what kind of type can be processed and the `Object` that does the processing, which in most cases leads to duplicate code violating https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY] and later on also violating https://en.wikipedia.org/wiki/Open/closed_principle[Open-Close-Principle]
+The problem we propably all ran into writing our check-code is a tightly coupling between the `Specification` of what kind of type can be processed and the `Object` that does the processing, which in most cases leads to duplicate code violating https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY] and later on also https://en.wikipedia.org/wiki/Open/closed_principle[OCP]
 
-So lets have a look at this kind of code: 
+== A simple example
+Lets have a look at a random class `MyClass` that does some processing based on a valid URL. To work properly, `MyClass` has to ensure that the given URL `AURL` is valid - otherwise it won't work. So theres propably some url-checking code `MyClass` needs: 
 [source,pascal]
 ----
 function MyClass.validateMyCustomURL(const AURL: String): boolean;
@@ -20,22 +20,21 @@ begin
   if not(validateMyCustomURL(AURL))
      raise Exception.Create('the url you provided is invalid');
 
-  // do something
+  // do something processing
 end;
 ----
-As the code of `validateMyCustomURL()` may change in future, the class which is using this code propably shouldn't in respect to https://en.wikipedia.org/wiki/Open/closed_principle[Open-Close-Principle].
+So far so good, looks like a normal class, doesn't it? Yes of course, but theres one litte thing we missed: we are propably violating https://en.wikipedia.org/wiki/Single_responsibility_principle[SRP] and https://en.wikipedia.org/wiki/Open/closed_principle[OCP]. 
+Whenever there will be a need to change the validating strategy within `validateMyCustomURL()` we need to change `MyClass` (violating https://en.wikipedia.org/wiki/Open/closed_principle[OCP]) - and when we do, we won't change the processing code this class was made for at all, so we are propably also violating https://en.wikipedia.org/wiki/Single_responsibility_principle[SRP].
 
-Okay, clear. But how do we avoid this?
+As for this example, the code of `validateMyCustomURL()` will most likely change in future and the class `MyClass` which is using this code propably shouldn't in respect to https://en.wikipedia.org/wiki/Open/closed_principle[OCP].
 
+== A simple solution
+Martin Fowler called it _The Need for a Specification_ (http://martinfowler.com/apsupp/spec.pdf[reference]) and described that
 
-A valuable approach to these problems is to separate the statement of what kind of objects can be
-selected from the object that does the selection
+"a valuable approach to these problems is to separate the statement of what kind of objects can be
+selected from the object that does the selection" 
+-- Martin Fowler
 
-Using the delphi built-in class helpers for primitives may be very frustrating, as these class helpers are not feature rich nor feature complete.
-
-This project tries to solve these issues and tries to provide (hopefully) feature rich class helpers for primitive types like `String`, `Integer`, `Date`, `Boolean` and `GUID`, encapsulated within so called `Specifications`, which you may learn about more later if you like.  
-
-On top of that, this project also focuses on different `Specifications` regarding `RTTI` types and `Arrays`.
-
+== Getting Started
 Head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/Getting-Started[Getting Started], to learn more about the class-helpers.
 
