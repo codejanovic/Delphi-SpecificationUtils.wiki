@@ -31,9 +31,9 @@ As for this example, the code of `validateMyCustomURL()` will most likely change
 == A simple solution
 Martin Fowler called it _The Need for a Specification_ (heres the http://martinfowler.com/apsupp/spec.pdf[article]) and described that
 
+[quote, Martin Fowler]
 "a valuable approach to these problems is to separate the statement of what kind of objects can be
 selected from the object that does the selection" 
-
 -- Martin Fowler
 
 To achieve this separation, Martin put down everything on paper and published this article, where he describes in great detail how such a `Specification` may look like and what kind of additional features (like `Specification` chaining) it needs in the real world.
