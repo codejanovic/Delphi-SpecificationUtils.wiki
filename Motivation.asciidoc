@@ -44,27 +44,27 @@ Lets take an abstract look on how a `Specification` looks like. A `Specification
 Thankfully the Spring4D framework already made a basic implementation of those `Specifications` for us, so lets have a look at the `Specification` contract first: 
 
 [source,pascal]
----
+----
 ISpecification<T> = interface
   function IsSatisfiedBy(const item: T): Boolean;  
 end;
----
+----
 
 Besides that, Spring4D provides an abstract superclass `TSpecificationBase`, we should inherit from whenever we are implementing our own `Specification`. The main purpose of `TSpecificationBase` is to provide compatibility towards the anonymous method `TPredicate`, as this technique is used in many places in Delphi to provide `Specification` like behaviour.
 
 [source,pascal]
----
+----
 TSpecificationBase<T> = class abstract(TInterfacedObject, ISpecification<T>, TPredicate<T>)
 protected
   function TPredicate<T>.Invoke = IsSatisfiedBy;
   function IsSatisfiedBy(const item: T): Boolean; virtual; abstract;
 end;
----
+----
 
 On top of that, Spring4d makes use of Delphi's `Record` magic to provide `Specification` chaining with logical `or`, `and` and `not` operators, hidden within `TSpecification` record:
 
 [source,pascal]
----
+----
 TSpecification<T> = record
 private
   fSpecification: ISpecification<T>;
@@ -79,7 +79,7 @@ public
   class operator LogicalOr(const left, right: TSpecification<T>): TSpecification<T>;
   class operator LogicalNot(const value: TSpecification<T>): TSpecification<T>;
 end;
----
+----
 
 This all together gives a powerful and flexible set to work with and build our own Specifications. So, lets try that!
 
