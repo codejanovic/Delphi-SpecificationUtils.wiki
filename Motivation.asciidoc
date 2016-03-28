@@ -3,10 +3,10 @@ One of the most frequent thing of our daily work as a developer is checking a ty
 
 To keep our codebase clean and not violating principles like https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY],  https://en.wikipedia.org/wiki/Open/closed_principle[OCP] or https://en.wikipedia.org/wiki/Single_responsibility_principle[SRP], we need a powerful and flexible way to split these checks into smaller, chainable pieces (further called `Specifications`) and make them reusable to build robust software.
 
-The problem we propably all ran into writing our check-code is a tightly coupling between the `Specification` of what kind of type can be processed and the `Object` that does the processing, which in most cases leads to duplicate code violating https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY] and later on also https://en.wikipedia.org/wiki/Open/closed_principle[OCP]
+The problem we propably all ran into writing our check-code is a tightly coupling between the `Specification` of what kind of type can be processed and the `Object` that does the processing, which in most cases leads to duplicate code violating https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY] and later on also https://en.wikipedia.org/wiki/Open/closed_principle[OCP].
 
 == A simple example
-Lets have a look at a random class `MyClass` that does some processing based on a valid URL. To work properly, `MyClass` has to ensure that the given URL `AURL` is valid - otherwise it won't work. So theres propably some url-checking code `MyClass` needs: 
+Lets have a look at a random class `MyClass` that does some processing based on a URL. To work properly, `MyClass` has to ensure that the given URL `AURL` is valid - otherwise it won't work. So theres propably some url-checking code `MyClass` needs: 
 [source,pascal]
 ----
 function MyClass.validateMyCustomURL(const AURL: String): boolean;
@@ -26,15 +26,213 @@ end;
 So far so good, looks like a normal class, doesn't it? Yes of course, but theres one litte thing we missed: we are propably violating https://en.wikipedia.org/wiki/Single_responsibility_principle[SRP] and https://en.wikipedia.org/wiki/Open/closed_principle[OCP]. 
 Whenever there will be a need to change the validating strategy within `validateMyCustomURL()` we need to change `MyClass` (violating https://en.wikipedia.org/wiki/Open/closed_principle[OCP]) - and when we do, we won't change the processing code this class was made for at all, so we are propably also violating https://en.wikipedia.org/wiki/Single_responsibility_principle[SRP].
 
-As for this example, the code of `validateMyCustomURL()` will most likely change in future and the class `MyClass` which is using this code propably shouldn't in respect to https://en.wikipedia.org/wiki/Open/closed_principle[OCP].
+As for this example, the code of `validateMyCustomURL()` will most likely change in future and the class `MyClass` which is using this code propably shouldn't in respect to https://en.wikipedia.org/wiki/Open/closed_principle[OCP], unless there are bugs to fix.
 
 == A simple solution
-Martin Fowler called it _The Need for a Specification_ (http://martinfowler.com/apsupp/spec.pdf[reference]) and described that
+Martin Fowler called it _The Need for a Specification_ (heres the http://martinfowler.com/apsupp/spec.pdf[article]) and described that
 
 "a valuable approach to these problems is to separate the statement of what kind of objects can be
 selected from the object that does the selection" 
+
 -- Martin Fowler
 
-== Getting Started
-Head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/Getting-Started[Getting Started], to learn more about the class-helpers.
+To achieve this separation, Martin put down everything on paper and published this article, where he describes in great detail how such a `Specification` may look like and what kind of additional features (like `Specification` chaining) it needs in the real world.
 
+=== Specifications
+Lets take an abstract look on how a `Specification` looks like. A `Specification` has only one public method to check whether or not the `Specification` is fullfilled by any kind of entity. This method is called `isSatisfiedBy(entity)` and it takes one argument, which is the entity we want to check. 
+
+Thankfully the Spring4D framework already made a basic implementation of those `Specifications` for us, so lets have a look at the `Specification` contract first: 
+
+[source,pascal]
+---
+ISpecification<T> = interface
+  function IsSatisfiedBy(const item: T): Boolean;  
+end;
+---
+
+Besides that, Spring4D provides an abstract superclass `TSpecificationBase`, we should inherit from whenever we are implementing our own `Specification`. The main purpose of `TSpecificationBase` is to provide compatibility towards the anonymous method `TPredicate`, as this technique is used in many places in Delphi to provide `Specification` like behaviour.
+
+[source,pascal]
+---
+TSpecificationBase<T> = class abstract(TInterfacedObject, ISpecification<T>, TPredicate<T>)
+protected
+  function TPredicate<T>.Invoke = IsSatisfiedBy;
+  function IsSatisfiedBy(const item: T): Boolean; virtual; abstract;
+end;
+---
+
+On top of that, Spring4d makes use of Delphi's `Record` magic to provide `Specification` chaining with logical `or`, `and` and `not` operators, hidden within `TSpecification` record:
+
+[source,pascal]
+---
+TSpecification<T> = record
+private
+  fSpecification: ISpecification<T>;
+public
+  function IsSatisfiedBy(const item: T): Boolean;
+  class operator Implicit(const specification: ISpecification<T>): TSpecification<T>;
+  class operator Implicit(const specification: TSpecification<T>): ISpecification<T>;
+  class operator Implicit(const specification: TSpecification<T>): TPredicate<T>;
+  class operator Explicit(const specification: ISpecification<T>): TSpecification<T>;
+  class operator Explicit(const specification: TSpecification<T>): ISpecification<T>;
+  class operator LogicalAnd(const left, right: TSpecification<T>): TSpecification<T>;
+  class operator LogicalOr(const left, right: TSpecification<T>): TSpecification<T>;
+  class operator LogicalNot(const value: TSpecification<T>): TSpecification<T>;
+end;
+---
+
+This all together gives a powerful and flexible set to work with and build our own Specifications. So, lets try that!
+
+=== Why not use TPredicate?
+You may ask, why not use `TPredicate` instead? Good question, lets try that out! So we make the `Specification` an explicit dependency our class `MyClass` will need to get constructed:
+
+[source,pascal]
+----
+constructor MyClass.Create(const AIsURLValid: TPredicate<String>);
+begin
+  FIsURLValid := AIsURLValid;
+end;
+----
+
+Our processing will now make use of the given dependency to check the validity of the URL:
+
+[source,pascal]
+----
+procedure MyClass.DoSomething(const AURL: String);
+begin
+  if not(FIsURLValid(AURL))
+     raise Exception.Create('the url you provided is invalid');
+
+  // do something processing
+end;
+----
+
+Okay you were right, looks pretty promising as it looks like we won't violate https://en.wikipedia.org/wiki/Open/closed_principle[OCP] and https://en.wikipedia.org/wiki/Single_responsibility_principle[SRP] anymore. But how about the third one ... https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY]? 
+
+To get an answer, lets take a look at the composition of `MyClass` as now someone else has to deliver the `Specification` in the form of `TPredicate`. So we pulled out the validating code into our caller class `MyCallerClass`.
+
+[source,pascal]
+----
+function MyCallerClass.validateMyCustomURL(const AURL: String): boolean;
+begin
+  Result := (AValue.StartsWith('http://') or AValue.StartsWith('https://'))
+            and (AValue.EndsWith('.de') or AValue.EndsWith('.com');
+end;
+
+procedure MyCallerClass.DoSomething();
+...
+  FMyClass = TMyClass.Create(Self.validateMyCustomURL).
+...
+----
+
+Looks way better than before, but: as `validateMyCustomURL()` still does the same, we will propably still run into violating https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY] later on when our `Specification` changes. 
+
+=== Custom URL Specifications
+So lets take a look how a decomposition of the given URL checks into `Specifications` could look like. As the Spring4D Specifications also support `TPredicate`, the code of `MyClass`may stay the same:
+
+[source,pascal]
+----
+constructor MyClass.Create(const AIsURLValid: TPredicate<String>);
+begin
+  FIsURLValid := AIsURLValid;
+end;
+----
+
+What will change is the `Specification` itself, so lets divide the Specifications in smaller, resusable and testable parts:
+
+* Specification: string starts with 'http://'
+
+[source,pascal]
+----
+TIsHTTP = class(TSpecificationBase<String>)
+public
+  function IsSatisfiedBy(const AURL: String): boolean;
+end;
+
+function TIsHTTP.IsSatisfiedBy(const AURL: String);
+begin
+  Result := AURL.startsWith('http://');
+end;
+----
+
+* Specification: string starts with 'https://'
+
+[source,pascal]
+----
+TIsHTTPS = class(TSpecificationBase<String>)
+public
+  function IsSatisfiedBy(const AURL: String): boolean;
+end;
+
+function TIsHTTPS.IsSatisfiedBy(const AURL: String);
+begin
+  Result := AURL.startsWith('https://');
+end;
+----
+
+* Specification: string ends with '.de'
+
+[source,pascal]
+----
+TIsDE = class(TSpecificationBase<String>)
+public
+  function IsSatisfiedBy(const AURL: String): boolean;
+end;
+
+function TIsDE.IsSatisfiedBy(const AURL: String);
+begin
+  Result := AURL.endsWith('.de');
+end;
+----
+
+* Specification: string ends with '.com';
+
+[source,pascal]
+----
+TIsCOM = class(TSpecificationBase<String>)
+public
+  function IsSatisfiedBy(const AURL: String): boolean;
+end;
+
+function TIsCOM.IsSatisfiedBy(const AURL: String);
+begin
+  Result := AURL.endsWith('.com');
+end;
+----
+
+Okay, thats finished. So now lets have a look at how to use those created `Specifications` to construct `MyClass` within `MyCallerClass`
+
+[source,pascal]
+----
+function MyCallerClass.createURLSpecification(): TSpecification<String>;
+var
+  LIsCOM: TSpecification<String>,
+  LIsDE: TSpecification<String> ,
+  LIsHTTP: TSpecification<String>,
+  LIsHTTPS: : TSpecification<String>;
+begin
+  LIsCOM := TIsCOM.Create;
+  LIsDE := TIsDE.Create;
+  LIsHTTP := TIsHTTP.Create;
+  LIsHTTPS := TIsHTTPS.Create;
+
+  Result := (LIsHTTP or LIsHTTPS) and (LIsDE or LIsCOM);
+end;
+
+procedure MyCallerClass.DoSomething();
+var
+  LURLSpec: TSpecification<String>
+begin
+...
+  LURLSpec := createURLSpecification();  
+  FMyClass = TMyClass.Create(LURLSpec).
+...
+end;
+----
+
+Thats it! As `TSpecification` supports `TPredicate` it can be safely passed into the `constructor` of `MyClass`. If the Specification now needs to be changed or copied, we are not violating https://en.wikipedia.org/wiki/Don%27t_repeat_yourself[DRY] anymore, as it the URL Specification itself has been divided in much smaller Specifications that may be easily reused in future.
+
+== Getting Started
+Now that you understand what Specifications are, you can head over to https://github.com/traffino/Delphi-SpecificationUtils/wiki/Getting-Started[Getting Started], where we will explain what kind of Specifications for built-in types (primitives, arrays, RTTI, etc.) this project provides.
+
+As a byproduct of this, we also provide class helpers for primitive types based on our Specifications, you may learn more about at https://github.com/traffino/Delphi-SpecificationUtils/wiki/Getting-Started-with-Helpers[Getting Started with Helpers].
