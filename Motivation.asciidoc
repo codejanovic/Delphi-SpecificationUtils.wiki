@@ -164,7 +164,7 @@ public
   function IsSatisfiedBy(const AUser: IUser): boolean;
 end;
 
-function TIsHTTP.IsSatisfiedBy(const AUser: IUser);
+function TUserIsHidden.IsSatisfiedBy(const AUser: IUser);
 begin
   Result := AUser.IsHidden;
 end;
@@ -179,7 +179,7 @@ public
   function IsSatisfiedBy(const AUser: IUser): boolean;
 end;
 
-function TIsHTTPS.IsSatisfiedBy(const AUser: IUser);
+function TUserIsEnabled.IsSatisfiedBy(const AUser: IUser);
 begin
   Result := AUser.IsEnabled;
 end;
@@ -194,7 +194,7 @@ public
   function IsSatisfiedBy(const AUser: IUser): boolean;
 end;
 
-function TIsDE.IsSatisfiedBy(const AUser: IUser);
+function TUserIsRemoved.IsSatisfiedBy(const AUser: IUser);
 begin
   Result := AUser.IsRemoved;
 end;
